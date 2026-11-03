@@ -16,7 +16,7 @@
 - **按电路类型分四条验证路径。** 单比特组合逻辑走门级仿真对拍；多比特与时序逻辑走真实引擎，逐行或逐拍驱动；晶体管级在图形界面里核对。
 - **坐标是量出来的。** 组件端口坐标由 Logisim-ITA 2.16.2.0 的 dump 工具读回，文档记录的是观察到的值。
 - **Python 只用标准库。** 解析器、门级仿真器、真值表对拍都不需要第三方包；只有跑真实引擎时才需要 Java。
-- **附带任务知识库。** `references/exp1-tasks.md` 与 `references/exp4-tasks.md` 记录实验1 与实验4：逻辑、引脚、真值表、拓扑、端口坐标与 ALU 控制编码。
+- **附带任务知识库。** `references/exp1-tasks.md`、`exp4-tasks.md`、`exp5-tasks.md` 与 `exp6-tasks.md` 记录实验1、4、5、6：逻辑、引脚、真值表、拓扑、端口坐标、ALU 控制编码、存储器输出语义与单周期 CPU 的验证协议。
 - **离线自检。** `scripts/selftest.py` 串起「解析 → 生成 → 仿真 → 对拍」全链路，不依赖 Java。
 
 ## 架构
@@ -119,7 +119,11 @@ SELFTEST: ALL PASS
 | `references/platform-notes.md` | 评测机制、时钟约定、外部库引用、文件传输通道 |
 | `references/exp1-tasks.md` | 实验1 的 5 个任务，兼作范例格式与回归真值表来源 |
 | `references/exp4-tasks.md` | 实验4 运算部件：加法器系列、32 位桶形移位器、ALU 控制编码与跨文件依赖 |
-| `scripts/*.py` | 解析器、门级仿真器、对拍入口、文本生成库、跑测封装、自检 |
+| `references/exp5-tasks.md` | 实验5 存储器与数据通路：ROM 点阵、RV32I 数据存储器、IFU/IDU 接口，以及写 / 读 / 非法的三态输出规则 |
+| `references/exp6-tasks.md` | 实验6 单周期 CPU：控制器真值表、跑到 `Halt` 的程序级协议、各文件状态 |
+| `references/verification-log.md` | 实验5/6 验证台账：逐任务的方法与结果，以及每项检查的取舍理由 |
+| `scripts/vectors/*.json` | 回归基线，每个实验一份（目前有 `lab4.json`） |
+| `scripts/*.py` | 解析器、门级仿真器、对拍入口、文本生成库、跑测封装、向量核对、自检 |
 | `scripts/*.java` | 无头引擎驱动、悬空端点列表、端口坐标打印、加载错误捕获 |
 
 ## 验证路径

@@ -16,7 +16,7 @@
 - **Four verification paths, chosen by circuit kind.** Gate-level simulation for single-bit combinational logic; the real Logisim engine, vector by vector, for multi-bit combinational and sequential logic; a GUI check for transistor-level nets.
 - **Measured, not guessed.** Component port coordinates were read back from Logisim-ITA 2.16.2.0 with a dump tool, and the tables record what was actually observed.
 - **Stdlib-only Python.** Parser, gate-level simulator, and truth-table validator need no third-party packages. Java is needed only when the real engine has to run.
-- **Knowledge base included.** `references/exp1-tasks.md` and `references/exp4-tasks.md` record Lab 1 and Lab 4: logic, pins, truth tables, topologies, port coordinates, and the ALU control encoding.
+- **Knowledge base included.** `references/exp1-tasks.md`, `exp4-tasks.md`, `exp5-tasks.md` and `exp6-tasks.md` record Labs 1, 4, 5 and 6: logic, pins, truth tables, topologies, port coordinates, the ALU control encoding, memory output semantics, and a single-cycle CPU verification protocol.
 - **Offline self-test.** `scripts/selftest.py` exercises the whole parser → generator → simulator → validator chain and needs no Java.
 
 ## Architecture
@@ -119,7 +119,11 @@ The self-test builds a 2-to-1 multiplexer from a minimal template, simulates all
 | `references/platform-notes.md` | Evaluation mechanics, clock conventions, external library references, transfer channels |
 | `references/exp1-tasks.md` | The five Lab 1 tasks as a worked example and regression source |
 | `references/exp4-tasks.md` | Lab 4 arithmetic parts: adders, the 32-bit barrel shifter, the ALU control encoding, and the cross-file dependency map |
-| `scripts/*.py` | Parser, gate-level simulator, validator, text emitter, runner wrapper, self-test |
+| `references/exp5-tasks.md` | Lab 5 memory and datapath: ROM bitmap, RV32I data RAM, IFU/IDU interfaces, and the write / read / illegal output rule |
+| `references/exp6-tasks.md` | Lab 6 single-cycle CPU: controller truth table, the program-level protocol up to `Halt`, and per-file status |
+| `references/verification-log.md` | Lab 5/6 verification ledger: the method and result per task, plus why each check was chosen |
+| `scripts/vectors/*.json` | Regression baselines, one file per lab (`lab4.json` today) |
+| `scripts/*.py` | Parser, gate-level simulator, validator, text emitter, runner wrapper, vector checker, self-test |
 | `scripts/*.java` | Headless engine driver, dangling-endpoint lister, port dumper, load-error capture |
 
 ## Verification Paths
