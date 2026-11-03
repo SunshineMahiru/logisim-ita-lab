@@ -1,0 +1,74 @@
+{
+  "lab": "lab4",
+  "note": "实验4 向量基线。输入按 .circ 里的真实 Pin label；输出值按整数比对，十六进制字符串不需要补前导零。",
+  "cases": [
+    {
+      "file": "lab4.1.circ",
+      "circuit": "CLA4",
+      "outputs": ["F", "Cout", "Pg", "Gg"],
+      "rows": [
+        {"in": {"X": "0", "Y": "0", "Cin": "0"}, "out": {"F": "0", "Cout": "0", "Pg": "0", "Gg": "0"}},
+        {"in": {"X": "7", "Y": "1", "Cin": "0"}, "out": {"F": "8", "Cout": "0", "Pg": "0", "Gg": "0"}},
+        {"in": {"X": "f", "Y": "1", "Cin": "0"}, "out": {"F": "0", "Cout": "1", "Pg": "1", "Gg": "1"}},
+        {"in": {"X": "f", "Y": "f", "Cin": "1"}, "out": {"F": "f", "Cout": "1", "Pg": "1", "Gg": "1"}}
+      ]
+    },
+    {
+      "file": "lab4.2.circ",
+      "circuit": "Adder16",
+      "outputs": ["S", "C16", "Pg", "Gg"],
+      "rows": [
+        {"in": {"X": "7fff", "Y": "1", "C0": "0"}, "out": {"S": "8000", "C16": "0", "Pg": "0", "Gg": "0"}},
+        {"in": {"X": "ffff", "Y": "1", "C0": "0"}, "out": {"S": "0", "C16": "1", "Pg": "1", "Gg": "1"}},
+        {"in": {"X": "1234", "Y": "4321", "C0": "1"}, "out": {"S": "5556", "C16": "0", "Pg": "0", "Gg": "0"}}
+      ]
+    },
+    {
+      "file": "lab4.3.circ",
+      "circuit": "Adder32",
+      "outputs": ["S", "CF", "OF", "SF", "ZF"],
+      "rows": [
+        {"in": {"X": "12345678", "Y": "11111111", "Cin": "0"},
+         "out": {"S": "23456789", "CF": "0", "OF": "0", "SF": "0", "ZF": "0"}},
+        {"in": {"X": "7fffffff", "Y": "1", "Cin": "0"},
+         "out": {"S": "80000000", "CF": "0", "OF": "1", "SF": "1", "ZF": "0"}},
+        {"in": {"X": "ffffffff", "Y": "1", "Cin": "0"},
+         "out": {"S": "0", "CF": "1", "OF": "0", "SF": "0", "ZF": "1"}}
+      ]
+    },
+    {
+      "file": "lab4.4.circ",
+      "circuit": "Shifter32",
+      "outputs": ["DataOut"],
+      "rows": [
+        {"in": {"DataIn": "ffffffff", "shamt": "1", "L/R": "0", "A/L": "0"}, "out": {"DataOut": "7fffffff"}},
+        {"in": {"DataIn": "ffffffff", "shamt": "1", "L/R": "1", "A/L": "0"}, "out": {"DataOut": "fffffffe"}},
+        {"in": {"DataIn": "ffffffff", "shamt": "1", "L/R": "0", "A/L": "1"}, "out": {"DataOut": "ffffffff"}},
+        {"in": {"DataIn": "ffffffff", "shamt": "1", "L/R": "1", "A/L": "1"}, "out": {"DataOut": "ffffffff"}},
+        {"in": {"DataIn": "bbbbbbbb", "shamt": "7", "L/R": "0", "A/L": "0"}, "out": {"DataOut": "01777777"}},
+        {"in": {"DataIn": "bbbbbbbb", "shamt": "7", "L/R": "1", "A/L": "0"}, "out": {"DataOut": "dddddd80"}},
+        {"in": {"DataIn": "bbbbbbbb", "shamt": "7", "L/R": "0", "A/L": "1"}, "out": {"DataOut": "ff777777"}},
+        {"in": {"DataIn": "bbbbbbbb", "shamt": "7", "L/R": "1", "A/L": "1"}, "out": {"DataOut": "dddddddd"}}
+      ]
+    },
+    {
+      "file": "lab4.5.circ",
+      "circuit": "ALU",
+      "outputs": ["S", "Zero"],
+      "rows": [
+        {"in": {"A": "7fffffff", "B": "2", "ALUctr": "0"}, "out": {"S": "80000001", "Zero": "0"}},
+        {"in": {"A": "12345678", "B": "12345678", "ALUctr": "1"}, "out": {"S": "78000000", "Zero": "0"}},
+        {"in": {"A": "80000000", "B": "80000001", "ALUctr": "2"}, "out": {"S": "1", "Zero": "0"}},
+        {"in": {"A": "80000001", "B": "80000001", "ALUctr": "3"}, "out": {"S": "0", "Zero": "1"}},
+        {"in": {"A": "88887777", "B": "77778888", "ALUctr": "4"}, "out": {"S": "ffffffff", "Zero": "0"}},
+        {"in": {"A": "fedca987", "B": "fedcba98", "ALUctr": "5"}, "out": {"S": "fe", "Zero": "0"}},
+        {"in": {"A": "aaaa5555", "B": "5555aaaa", "ALUctr": "6"}, "out": {"S": "ffffffff", "Zero": "0"}},
+        {"in": {"A": "aaaa5555", "B": "5555aaaa", "ALUctr": "7"}, "out": {"S": "0", "Zero": "0"}},
+        {"in": {"A": "7fffffff", "B": "80000001", "ALUctr": "8"}, "out": {"S": "fffffffe", "Zero": "0"}},
+        {"in": {"A": "ffffffff", "B": "80000000", "ALUctr": "d"}, "out": {"S": "ffffffff", "Zero": "0"}},
+        {"in": {"A": "12345678", "B": "a9876543", "ALUctr": "f"}, "out": {"S": "a9876543", "Zero": "0"}},
+        {"in": {"A": "ffffffff", "B": "1", "ALUctr": "3"}, "out": {"S": "0", "Zero": "0"}}
+      ]
+    }
+  ]
+}
