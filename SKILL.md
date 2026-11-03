@@ -1,6 +1,6 @@
 ---
 name: logisim-ita-lab
-description: 用于完成头歌「计算机组成原理」线上实验的 Logisim-ITA 电路设计：从题面提取引脚与真值表、以文本方式生成 .circ 电路、用门级仿真或真实引擎驱动逐拍对拍验收。当用户给出 Logisim 实验题目或 .circ 模板并要求绘图、补全、验证电路时使用；涉及 Logisim、.circ、头歌、EduCoder、数字逻辑、CMOS、多路选择器、触发器、时序电路时同样适用。
+description: 用于完成头歌「计算机组成原理」线上实验的 Logisim-ITA 电路设计：从题面提取引脚与真值表、以文本方式生成 .circ 电路、用门级仿真或真实引擎驱动逐拍对拍验收。当用户给出 Logisim 实验题目或 .circ 模板并要求绘图、补全、验证电路时使用；涉及 Logisim、.circ、头歌、EduCoder、数字逻辑、CMOS、多路选择器、触发器、时序电路、存储器、数据通路、单周期 CPU、ROM、RAM 时同样适用。
 license: MIT
 ---
 
@@ -151,6 +151,14 @@ export LOGISIM_JAR="<解压目录>/Logisim-ITA-2.16.2.0/Logisim-ITA.jar"
 - `references/exp4-tasks.md` —— 实验4 全 5 关的知识库：加法器系列（`CLA4`/`Adder16`/`Adder32`）、
   32 位桶形移位器（5 级拓扑、三层选择、8 行向量）与 32 位 ALU（ALUctr 全 16 种编码、
   11 行向量），以及跨文件依赖的处置。
+- `references/exp5-tasks.md` —— 实验5 全 5 关的知识库：范围与边界、依赖关系；任务1（ROM 三点硬事实 +
+  ASCII 点阵 + 无效码输出未定义）、任务2（MemOp 表、SEL/AlignErr 公式、4 片 RAM 接法、读回在 32 位域
+  拼装、**写=0 / 读=数据 / 非法=xx 的三态输出规则**）；任务3–5 的接口与前置；以及 6 条「读数恒 xx / 写不进」
+  的定位表。
+- `references/exp6-tasks.md` —— 实验6 五关知识库：控制器 12 个控制信号、
+  整机 9 引脚与程序协议（`Halt`/`Cycles`）、`clk` 引脚悬空与数据镜像两条硬前提。
+- `references/verification-log.md` —— 实验5/6 验证台账（索引 + 十节过程记录）：
+  逐任务验证方法、平台比对规则、6.1 真值表节选、以及各关的「为什么这样验」。
 
 脚本分两组，按验证路径取用：
 
@@ -164,14 +172,17 @@ export LOGISIM_JAR="<解压目录>/Logisim-ITA-2.16.2.0/Logisim-ITA.jar"
   `scripts/Dump.java`（打印组件实际端口坐标）、`scripts/ErrLoad.java`（捕获加载错误文案）。
 
 自检脚本 `scripts/selftest.py` 用纯 Python 跑通「解析 → 生成 → 仿真 → 对拍」全链路，
-不依赖 Java；改动脚本后先跑它。
+不依赖 Java；改动脚本后先跑它。回归入口是 `scripts/check_vectors.py` 配
+`scripts/vectors/*.json`（目前有 `lab4.json`），逐行驱动引擎比对，需要在 `--dir` 里放对应
+`.circ` 的目录。
 
 ## 扩展新实验任务
 
 1. 在对应的 `references/expN-tasks.md` 按同样格式追加任务（逻辑、引脚、真值表、约束、拓扑）；
    新实验另建文件（如 `exp4-tasks.md`），并在「资源」一节登记。
 2. 单比特组合逻辑的任务，才在 `scripts/validate.py` 的 `BUILTIN` 字典注册真值表生成函数；
-   多比特与时序任务把向量写进 `expN-tasks.md` 的向量表，用 `runner.py` 逐行对拍。
+   多比特与时序任务把向量写进 `expN-tasks.md` 的向量表，并登记到 `scripts/vectors/labN.json`，
+   用 `check_vectors.py` 复跑。
 3. 若新任务引入新组件（加法器、寄存器、ROM 等），先 `Dump` 量端口坐标，补进
    `references/components.md`，再写生成代码；不要凭记忆推坐标。
 4. **时序电路一律按 `references/timing-verification.md` 的流程验证**：结构自检 → 功能对拍 →
