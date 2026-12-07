@@ -14,8 +14,15 @@ import os
 import re
 
 
+def _guard_overwrite(src, out):
+    """拒绝把结果写回源文件：strip_circuit 会删光导线，就地写等于毁掉模板。"""
+    if os.path.realpath(src) == os.path.realpath(out):
+        raise ValueError('输出路径与源文件相同，拒绝就地改写: %s' % out)
+
+
 class Circ(object):
     def __init__(self, path):
+        self.path = path
         with open(path, encoding='utf-8') as f:
             self.text = f.read()
         self.lines = []
@@ -206,7 +213,10 @@ class Circ(object):
         circuit = circuit or self.circuits[0]
         pos = self._circuits[circuit][1]
         text = self.text[:pos] + '\n'.join(self.lines) + '\n  ' + self.text[pos:]
-        os.makedirs(os.path.dirname(out), exist_ok=True)
+        _guard_overwrite(self.path, out)
+        folder = os.path.dirname(out)
+        if folder:
+            os.makedirs(folder, exist_ok=True)
         with open(out, 'w', encoding='utf-8') as f:
             f.write(text)
         return out
@@ -245,5 +255,9 @@ def strip_circuit(src_path, out_path, circuit, keep=('Pin', 'Text')):
                 continue
         out.append(ln)
     new = text[:start] + '\n'.join(out) + text[end:]
+    _guard_overwrite(src_path, out_path)
+    folder = os.path.dirname(out_path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
     open(out_path, 'w', encoding='utf-8').write(new)
     return out_path
