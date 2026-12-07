@@ -97,6 +97,7 @@ class GateSimulator:
         self.consts = []       # (coord, value)
         self.unsupported = []
         all_points = set()     # 所有组件端口坐标
+        self.wide = set()      # 宽度 > 1 的组件类型
 
         tunnels_by_label = {}
 
@@ -105,6 +106,9 @@ class GateSimulator:
             name = c["name"]
             loc = c["loc"]
             attrs = c["attrs"]
+            width = attrs.get("width")
+            if width and width.isdigit() and int(width) > 1:
+                self.wide.add(name)
 
             if name == "Pin":
                 all_points.add(loc)
@@ -141,6 +145,11 @@ class GateSimulator:
         if self.unsupported:
             raise UnsupportedCircuitError(
                 "不支持的组件: " + ", ".join(sorted(set(self.unsupported)))
+            )
+        if self.wide:
+            raise UnsupportedCircuitError(
+                "多比特组件不支持门级仿真（宽度 > 1）: " + ", ".join(sorted(self.wide))
+                + "；请用真实引擎逐行 snap 验证"
             )
 
         # 第二遍：wire 合并端点，并合并所有落在线段上的端口点
