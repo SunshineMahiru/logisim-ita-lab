@@ -30,16 +30,20 @@ class UnsupportedCircuitError(Exception):
     pass
 
 
-# 门输入端口 y 偏移（相对 loc.y），按输入数 n
-def _input_offsets(n):
-    if n == 1:
-        return [0]
-    if n == 2:
-        return [-10, 10]
-    if n == 3:
-        return [-10, 0, 10]
-    # n>=4 罕见，均匀分布到 [-10,+10] 并取整
-    return [round(-10 + 20 * i / (n - 1)) for i in range(n)]
+# 门输入端口：x 偏移按门类型，y 偏移按输入数（与 circlib.XOFF / _ys 同一张表）
+_GATE_XOFF = {
+    "NOT Gate": 20, "Buffer": 20,
+    "AND Gate": 30, "OR Gate": 30,
+    "NAND Gate": 40, "NOR Gate": 40, "XOR Gate": 40, "XNOR Gate": 50,
+}
+
+
+def _input_ys(y, n):
+    """Logisim 输入端口 y 偏移：奇数居中、步长 10；偶数跳过 0。"""
+    if n % 2:
+        return [y + (i - (n - 1) // 2) * 10 for i in range(n)]
+    half = n // 2
+    return [y + ((i - half) if i < half else (i - half + 1)) * 10 for i in range(n)]
 
 
 _GATE_FUNCS = {
@@ -114,7 +118,8 @@ class GateSimulator:
             elif name in _GATE_FUNCS:
                 x, y = loc
                 n = 1 if name in ("NOT Gate", "Buffer") else int(attrs.get("inputs", "2"))
-                inputs = [(x - 30, y + o) for o in _input_offsets(n)]
+                dx = _GATE_XOFF[name]
+                inputs = [(x - dx, yy) for yy in _input_ys(y, n)]
                 all_points.add(loc)
                 for p in inputs:
                     all_points.add(p)
