@@ -126,6 +126,7 @@ SELFTEST: ALL PASS
 | `references/exp5-tasks.md` | 实验5 存储器与数据通路：ROM 点阵、RV32I 数据存储器、IFU/IDU 接口，以及写 / 读 / 非法的三态输出规则 |
 | `references/exp6-tasks.md` | 实验6 单周期 CPU：控制器真值表、跑到 `Halt` 的程序级协议、各文件状态 |
 | `references/verification-log.md` | 实验5/6 验证台账：逐任务方法与结果、每项检查的取舍理由，以及实际重跑过的关卡 |
+| `KNOWN-ISSUES.md` | 待修工具问题：每条含描述、影响范围、发现位置与处理方向 |
 | `references/extending.md` | 新关卡入库六步与检查清单 |
 | `scripts/vectors/*.json` | 回归基线，每个实验一份（目前有 `lab4.json`） |
 | `scripts/*.py` | 解析器、门级仿真器、对拍入口、文本生成库、跑测封装、向量核对、自检 |

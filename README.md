@@ -126,6 +126,7 @@ The self-test builds a 2-to-1 multiplexer from a minimal template, simulates all
 | `references/exp5-tasks.md` | Lab 5 memory and datapath: ROM bitmap, RV32I data RAM, IFU/IDU interfaces, and the write / read / illegal output rule |
 | `references/exp6-tasks.md` | Lab 6 single-cycle CPU: controller truth table, the program-level protocol up to `Halt`, and per-file status |
 | `references/verification-log.md` | Lab 5/6 verification ledger: the method and result per task, why each check was chosen, and which labs were actually rerun |
+| `KNOWN-ISSUES.md` | Outstanding tooling issues: description, impact, location and fix direction for each |
 | `references/extending.md` | Six steps and a checklist for registering a new lab |
 | `scripts/vectors/*.json` | Regression baselines, one file per lab (`lab4.json` today) |
 | `scripts/*.py` | Parser, gate-level simulator, validator, text emitter, runner wrapper, vector checker, self-test |
