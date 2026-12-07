@@ -60,7 +60,7 @@ python scripts/validate.py path/to/my.circ --table-file truth.json
 python scripts/check_vectors.py scripts/vectors/lab4.json --dir path/to/myshixun
 ```
 
-`validate.py` 的返回码：`0` 全部一致，`1` 有用例或引脚 label 不匹配，`2` 无法门级仿真（晶体管、子电路、时序部件）。`check_vectors.py` 口径相同：`0` 全行一致，`1` 有行不符，`2` 电路目录或文件缺失。
+`validate.py` 的返回码：`0` 全部一致，`1` 有用例或引脚 label 不匹配，`2` 无法门级仿真（晶体管、多比特总线、子电路、时序部件）或输入读不进来。`check_vectors.py` 口径相同：`0` 全行一致，`1` 有行不符，`2` 电路目录或文件缺失、向量文件格式有误，或一行都没执行。
 
 自定义真值表格式：
 

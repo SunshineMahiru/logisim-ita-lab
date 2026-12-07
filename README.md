@@ -60,7 +60,7 @@ python scripts/validate.py path/to/my.circ --table-file truth.json
 python scripts/check_vectors.py scripts/vectors/lab4.json --dir path/to/myshixun
 ```
 
-`validate.py` exit codes: `0` every case matches, `1` a case or a pin label mismatches, `2` the circuit cannot be simulated at gate level (transistors, subcircuits, sequential parts). `check_vectors.py` uses the same convention: `0` all rows match, `1` a row differs, `2` the circuit directory or a file is missing.
+`validate.py` exit codes: `0` every case matches, `1` a case or a pin label mismatches, `2` the circuit cannot be simulated at gate level (transistors, multi-bit buses, subcircuits, sequential parts) or the input cannot be read. `check_vectors.py` uses the same convention: `0` all rows match, `1` a row differs, `2` the circuit directory or a file is missing, the vector file is malformed, or no row was executed.
 
 Custom truth-table format:
 
