@@ -50,14 +50,17 @@ The workflow takes a problem statement plus a template `.circ`, produces one can
 # Inspect a template: main circuit name, pins, tunnels, blank areas
 python scripts/circ_parser.py path/to/lab1.3.circ
 
-# Compare a circuit against a built-in Lab 1 truth table
+# Compare a single-bit circuit against a built-in Lab 1 truth table
 python scripts/validate.py path/to/lab1.3.circ --task lab1.3
 
 # Or supply a custom truth table
 python scripts/validate.py path/to/my.circ --table-file truth.json
+
+# Replay a multi-bit vector file against a circuit directory
+python scripts/check_vectors.py scripts/vectors/lab4.json --dir path/to/myshixun
 ```
 
-`validate.py` exit codes: `0` every case matches, `1` a case or a pin label mismatches, `2` the circuit cannot be simulated at gate level (transistors, subcircuits, sequential parts).
+`validate.py` exit codes: `0` every case matches, `1` a case or a pin label mismatches, `2` the circuit cannot be simulated at gate level (transistors, subcircuits, sequential parts). `check_vectors.py` uses the same convention: `0` all rows match, `1` a row differs, `2` the circuit directory or a file is missing.
 
 Custom truth-table format:
 
@@ -99,20 +102,21 @@ python scripts/selftest.py
 Expected output, produced by the repository as it stands:
 
 ```text
-[1/4] 解析: 主电路 main，电路 dict_keys(['main'])
-[2/4] 仿真: 8 组用例与 lab1.3 真值表一致
-[3/4] 命令行: validate.py 返回 0
-[4/4] 降级: 含晶体管的电路被门级仿真器拒绝
+[1/5] 解析: 主电路 main，电路 dict_keys(['main'])
+[2/5] 仿真: 8 组用例与 lab1.3 真值表一致
+[3/5] 命令行: validate.py 返回 0
+[4/5] 降级: 含晶体管的电路被门级仿真器拒绝
+[5/5] 向量: parse_hex 与 read_value 的边界值符合预期
 SELFTEST: ALL PASS
 ```
 
-The self-test builds a 2-to-1 multiplexer from a minimal template, simulates all eight input combinations, runs the CLI end to end, and confirms that a transistor circuit is rejected at gate level.
+The self-test builds a 2-to-1 multiplexer from a minimal template, simulates all eight input combinations, runs the CLI end to end, confirms that a transistor circuit is rejected at gate level, and checks the vector parser's boundary values.
 
 ## Repository Layout
 
 | Path | Contents |
 |---|---|
-| `SKILL.md` | Operating procedure: extract requirements, read the template, design topology, emit XML, verify |
+| `SKILL.md` | Operating procedure: inputs and outputs, five steps, example index, stop rules |
 | `references/circ-format.md` | `.circ` syntax: XML structure, library numbers, component attributes, generation rules |
 | `references/components.md` | Measured port coordinates for gates, D flip-flops, registers, adders, multiplexers, splitters |
 | `references/timing-verification.md` | Sequential-circuit test and acceptance protocol, plus the digital-clock reference build |
@@ -121,7 +125,8 @@ The self-test builds a 2-to-1 multiplexer from a minimal template, simulates all
 | `references/exp4-tasks.md` | Lab 4 arithmetic parts: adders, the 32-bit barrel shifter, the ALU control encoding, and the cross-file dependency map |
 | `references/exp5-tasks.md` | Lab 5 memory and datapath: ROM bitmap, RV32I data RAM, IFU/IDU interfaces, and the write / read / illegal output rule |
 | `references/exp6-tasks.md` | Lab 6 single-cycle CPU: controller truth table, the program-level protocol up to `Halt`, and per-file status |
-| `references/verification-log.md` | Lab 5/6 verification ledger: the method and result per task, plus why each check was chosen |
+| `references/verification-log.md` | Lab 5/6 verification ledger: the method and result per task, why each check was chosen, and which labs were actually rerun |
+| `references/extending.md` | Six steps and a checklist for registering a new lab |
 | `scripts/vectors/*.json` | Regression baselines, one file per lab (`lab4.json` today) |
 | `scripts/*.py` | Parser, gate-level simulator, validator, text emitter, runner wrapper, vector checker, self-test |
 | `scripts/*.java` | Headless engine driver, dangling-endpoint lister, port dumper, load-error capture |
@@ -131,7 +136,7 @@ The self-test builds a 2-to-1 multiplexer from a minimal template, simulates all
 | Circuit kind | Tool | What it proves |
 |---|---|---|
 | Single-bit combinational (AND/OR/NOT and friends) | `validate.py` | every row of the truth table matches |
-| Multi-bit combinational (buses, multiplexers, subcircuit instances) | `CircRun.java` + `runner.py` | every vector row matches when read back with `snap` |
+| Multi-bit combinational (buses, multiplexers, subcircuit instances) | `check_vectors.py` (wraps `CircRun` + `runner`) | every vector row matches when read back with `snap` |
 | Transistor level (including transmission gates) | Logisim-ITA GUI | the netlist behaves under manual pokes |
 | Sequential (flip-flops, registers, counters) | `CircRun.java` + `runner.py` | state sequence matches per clock edge |
 
@@ -142,6 +147,7 @@ The sequential path also covers structural checks: `Conn` lists dangling endpoin
 - The target is Logisim-ITA 2.16.2.0 and the EduCoder "Computer Organization" lab series. Other versions can differ in library numbering and port geometry.
 - Platform behaviour recorded in `references/platform-notes.md` comes from one course deployment. Treat per-level details as observations to re-check, not as universal rules.
 - The repository does not cover Verilog or Vivado flows, and it does not modify Logisim-ITA itself.
+- Vector regression needs the circuit files themselves. The repository ships the baselines (`scripts/vectors/*.json`), not the `.circ` files; pass their directory with `--dir`.
 - Lab answer topologies are teaching material for that course. Use them within the rules that apply to you.
 
 ## License

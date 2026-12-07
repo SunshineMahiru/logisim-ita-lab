@@ -55,9 +55,12 @@ python scripts/validate.py path/to/lab1.3.circ --task lab1.3
 
 # 或使用自定义真值表
 python scripts/validate.py path/to/my.circ --table-file truth.json
+
+# 用向量文件回放多比特电路
+python scripts/check_vectors.py scripts/vectors/lab4.json --dir path/to/myshixun
 ```
 
-`validate.py` 的返回码：`0` 全部一致，`1` 有用例或引脚 label 不匹配，`2` 无法门级仿真（晶体管、子电路、时序部件）。
+`validate.py` 的返回码：`0` 全部一致，`1` 有用例或引脚 label 不匹配，`2` 无法门级仿真（晶体管、子电路、时序部件）。`check_vectors.py` 口径相同：`0` 全行一致，`1` 有行不符，`2` 电路目录或文件缺失。
 
 自定义真值表格式：
 
@@ -99,20 +102,21 @@ python scripts/selftest.py
 当前仓库的实际输出：
 
 ```text
-[1/4] 解析: 主电路 main，电路 dict_keys(['main'])
-[2/4] 仿真: 8 组用例与 lab1.3 真值表一致
-[3/4] 命令行: validate.py 返回 0
-[4/4] 降级: 含晶体管的电路被门级仿真器拒绝
+[1/5] 解析: 主电路 main，电路 dict_keys(['main'])
+[2/5] 仿真: 8 组用例与 lab1.3 真值表一致
+[3/5] 命令行: validate.py 返回 0
+[4/5] 降级: 含晶体管的电路被门级仿真器拒绝
+[5/5] 向量: parse_hex 与 read_value 的边界值符合预期
 SELFTEST: ALL PASS
 ```
 
-自检脚本从最小模板生成一个 2 选 1 多路选择器，跑完八组输入组合，再走一遍命令行入口，并确认晶体管电路在门级仿真层被拒绝。
+自检脚本从最小模板生成一个 2 选 1 多路选择器，跑完八组输入组合，再走一遍命令行入口，确认晶体管电路在门级仿真层被拒绝，最后核对向量解析层的边界值。
 
 ## 仓库结构
 
 | 路径 | 内容 |
 |---|---|
-| `SKILL.md` | 操作流程：提取需求、读模板、设计拓扑、生成 XML、验证 |
+| `SKILL.md` | 操作流程：输入输出约束、五步流程、示例索引、停手规则 |
 | `references/circ-format.md` | `.circ` 语法：XML 结构、库编号、组件属性、生成规则 |
 | `references/components.md` | 门、D 触发器、寄存器、加法器、多路选择器、分线器的端口坐标表 |
 | `references/timing-verification.md` | 时序电路测试与验收规程，附数字时钟参考形态 |
@@ -121,7 +125,8 @@ SELFTEST: ALL PASS
 | `references/exp4-tasks.md` | 实验4 运算部件：加法器系列、32 位桶形移位器、ALU 控制编码与跨文件依赖 |
 | `references/exp5-tasks.md` | 实验5 存储器与数据通路：ROM 点阵、RV32I 数据存储器、IFU/IDU 接口，以及写 / 读 / 非法的三态输出规则 |
 | `references/exp6-tasks.md` | 实验6 单周期 CPU：控制器真值表、跑到 `Halt` 的程序级协议、各文件状态 |
-| `references/verification-log.md` | 实验5/6 验证台账：逐任务的方法与结果，以及每项检查的取舍理由 |
+| `references/verification-log.md` | 实验5/6 验证台账：逐任务方法与结果、每项检查的取舍理由，以及实际重跑过的关卡 |
+| `references/extending.md` | 新关卡入库六步与检查清单 |
 | `scripts/vectors/*.json` | 回归基线，每个实验一份（目前有 `lab4.json`） |
 | `scripts/*.py` | 解析器、门级仿真器、对拍入口、文本生成库、跑测封装、向量核对、自检 |
 | `scripts/*.java` | 无头引擎驱动、悬空端点列表、端口坐标打印、加载错误捕获 |
@@ -131,7 +136,7 @@ SELFTEST: ALL PASS
 | 电路类型 | 工具 | 能确认什么 |
 |---|---|---|
 | 单比特组合逻辑（AND/OR/NOT 等） | `validate.py` | 真值表逐行一致 |
-| 多比特组合逻辑（总线、选择器、子电路实例） | `CircRun.java` + `runner.py` | 每行向量用 `snap` 读回后与期望一致 |
+| 多比特组合逻辑（总线、选择器、子电路实例） | `check_vectors.py`（封装 `CircRun` + `runner`） | 每行向量用 `snap` 读回后与期望一致 |
 | 晶体管级（含传输门） | Logisim-ITA 图形界面 | 手动 poke 下网络行为正确 |
 | 时序电路（触发器、寄存器、计数器） | `CircRun.java` + `runner.py` | 状态序列逐拍一致 |
 
@@ -142,6 +147,7 @@ SELFTEST: ALL PASS
 - 目标版本是 Logisim-ITA 2.16.2.0 与头歌「计算机组成原理」实验系列。其他版本在库编号与端口几何上可能不同。
 - `references/platform-notes.md` 里的平台行为来自一次课程部署，逐关细节按观察记录对待，使用前重新核对。
 - 本仓库不覆盖 Verilog / Vivado 流程，也不改动 Logisim-ITA 自身。
+- 向量回归需要电路文件本身。仓库只带基线（`scripts/vectors/*.json`），不带 `.circ`，用 `--dir` 指向电路目录。
 - 实验答案拓扑属于课程教学材料，请在你适用的规则内使用。
 
 ## 许可证
