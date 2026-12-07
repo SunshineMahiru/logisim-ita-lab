@@ -39,6 +39,9 @@ agent_created: true
 
 按顺序执行，每步留下可复用的中间结果。
 
+> 下文的 shell 片段按 POSIX shell（Git Bash / WSL）写。在 Windows 自带终端下，把
+> `export NAME=...` 换成设置环境变量的等价写法，`mktemp -d` 换成建临时目录的命令。
+
 ### 第 1 步：提取题目需求
 
 从题面提取四要素：
