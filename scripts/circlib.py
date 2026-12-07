@@ -144,11 +144,17 @@ class Circ(object):
 
     # ---------------- multi bit parts ----------------
     def splitter(self, loc, total, fanout, outs=None, in_label=None, in_width=None):
-        """Identity-mapped splitter.  outs: list of labels for the fanout ends."""
+        """按扇出分组的 splitter。`bitK` 是第 K 个输入位属于哪个扇出，不是位号。
+
+        32 位分 4 个字节要写 bit0..7=0、bit8..15=1、bit16..23=2、bit24..31=3；
+        写成恒等映射会让输出未定义（见 references/components.md 的 Splitter 两个坑）。
+        """
+        if fanout <= 0 or total % fanout:
+            raise ValueError('splitter: 输入位宽 %d 不能被扇出 %d 整除' % (total, fanout))
         w = total // fanout
         attrs = {'fanout': str(fanout), 'incoming': str(total)}
         for k in range(total):
-            attrs['bit%d' % k] = str(k)
+            attrs['bit%d' % k] = str(k // w)
         self.comp('Splitter', loc, attrs, lib='0')
         self._mark(loc, 'splitter')
         if in_label:
