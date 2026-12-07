@@ -44,7 +44,7 @@ r = run(circ, 'main', ['set 引脚=值', 'snap', ...])
 
 ### 2. 时序 / 程序类（5.3、5.5、6.2–6.5）
 
-- `clk` 用 `set CLK=1` → `set CLK=0` 产生一个上升沿；
+- `clk` 用 `set CLK=1` → `set CLK=0` 产生一个下降沿（1→0）；
 - 复位后要**再给一拍**才加载 `Initial Address`（5.3 实测）；
 - 整机跑到 `Halt=1` 为止，记录 `Cycles` 与 `PC`；
 - `main` 无存储器读口，结果数据只能进 `DataRAM` 子电路看。
