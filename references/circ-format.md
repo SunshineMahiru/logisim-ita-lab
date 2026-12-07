@@ -138,15 +138,18 @@ This file is intended to be loaded by Logisim http://logisim.altervista.org
 
 ### 端口坐标公式（facing=east）
 
-设门锚点 `loc = (x, y)`，输入数为 `n`：
+设门锚点 `loc = (x, y)`，输入数为 `n`。**输入端的 x 偏移随门类型变化，不是一律 -30**：
 
 | 门类型 | 输出端口 | 输入端口 |
 |--------|----------|----------|
-| NOT Gate（n=1） | `(x, y)` | `(x-30, y)` |
-| 2 输入门（AND/OR/NAND/NOR/XOR/XNOR） | `(x, y)` | `(x-30, y-10)`、`(x-30, y+10)` |
-| n 输入门（`<a name="inputs" val="n"/>`） | `(x, y)` | `(x-30, y + (i - (n-1)/2)·10)`，i=0..n-1 |
+| NOT Gate / Buffer（n=1） | `(x, y)` | `(x-20, y)` |
+| AND / OR（n=2） | `(x, y)` | `(x-30, y-10)`、`(x-30, y+10)` |
+| NAND / NOR / XOR（n=2） | `(x, y)` | `(x-40, y-10)`、`(x-40, y+10)` |
+| XNOR（n=2） | `(x, y)` | `(x-50, y-10)`、`(x-50, y+10)` |
+| n 输入门（`<a name="inputs" val="n"/>`） | `(x, y)` | x 偏移同上表按类型取；y 偏移：奇数 n 居中、步长 10，偶数 n 跳过 0（n=4 即 `-20,-10,+10,+20`） |
 
-> 本规则从真实答案文件验证得出（见 lab1.1 的 3 输入 OR、lab1.3 的 2 输入 AND/NOT）。
+> 以上偏移以 `components.md` 的实测表为准，两份文档若冲突，先信实测表。
+> 本表覆盖 lab1.1 的三输入 OR、lab1.3 的两输入 AND / NOT，以及 lab4 的 NAND / XOR 实例。
 
 ### 示例
 
