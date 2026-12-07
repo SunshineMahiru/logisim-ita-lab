@@ -33,8 +33,15 @@ def parse_coord(s):
 
 
 def parse_circ(path):
-    tree = ET.parse(path)
-    root = tree.getroot()
+    with open(path, encoding='utf-8') as handle:
+        raw = handle.read()
+    if '<!DOCTYPE' in raw or '<!ENTITY' in raw:
+        raise ValueError('%s: 含 DOCTYPE / ENTITY 声明，拒绝解析' % path)
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as err:
+        line, col = err.position
+        raise ValueError('%s: XML 解析失败（第 %d 行第 %d 列）' % (path, line, col))
 
     result = {
         "source": root.get("source", ""),
@@ -77,5 +84,9 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("用法: python circ_parser.py <file.circ>", file=sys.stderr)
         sys.exit(1)
-    data = parse_circ(sys.argv[1])
+    try:
+        data = parse_circ(sys.argv[1])
+    except (OSError, ValueError) as err:
+        print('解析失败: %s' % err, file=sys.stderr)
+        sys.exit(2)
     print(json.dumps(data, ensure_ascii=False, indent=2))
