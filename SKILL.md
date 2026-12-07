@@ -193,7 +193,7 @@ GUI 核对：`"${LOGISIM_JAVA:-java}" -jar "$LOGISIM_JAR"` 打开 `.circ`，用 
   （解析 → 生成 → 仿真 → 对拍全链路自检，改脚本后先跑它）。
 - **真实引擎**：`scripts/CircRun.java`（无头驱动，支持 `set / snap / clk / clkrise`）、
   `scripts/runner.py`（`run(...)` 返回含 `snaps` / `errors` / `returncode` 的字典）、`scripts/circlib.py`
-  （`.circ` 文本生成库，带坐标冲突检查）、`scripts/Conn.java`（列悬空端点）、
+  （`.circ` 文本生成库；坐标去重只覆盖新生成的组件，不检查模板与导线交叉）、`scripts/Conn.java`（列悬空端点）、
   `scripts/Dump.java`（打印实际端口坐标）、`scripts/ErrLoad.java`（捕获加载错误文案）、
   `scripts/check_vectors.py` + `scripts/vectors/*.json`（逐行向量回归，目前有 `lab4.json`）。
 
