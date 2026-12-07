@@ -37,11 +37,15 @@ def parse_hex(text):
 
 
 def read_value(raw):
-    """snap 返回的字符串转整数；未定义或冲突返回 None。"""
+    """snap 返回的字符串转整数；未定义与错误标记返回 None。
+
+    CircRun 把未定义单比特打成 `X`、多比特错误打成 `ERR`、空值打成 `NULL`；
+    其余一律按十六进制读，`e5` 是 229，不是未定义。
+    """
     if raw is None:
         return None
     s = raw.strip()
-    if not s or s[0] in 'xXeE':
+    if s.upper() in ('X', 'ERR', 'NULL'):
         return None
     return int(s, 16)
 

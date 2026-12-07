@@ -147,7 +147,8 @@ def main():
 
         parsed_ok = (parse_hex('ff') == 255 and parse_hex('0xFF') == 255
                      and read_value('0') == 0 and read_value('ffffffff') == 0xffffffff
-                     and read_value('x') is None and read_value('E') is None)
+                     and read_value('e5') == 229
+                     and read_value('X') is None and read_value('ERR') is None)
         if parsed_ok:
             print('[5/5] 向量: parse_hex 与 read_value 的边界值符合预期')
         else:
