@@ -12,6 +12,7 @@ Generation strategy that has been verified against the real Logisim engine
 """
 import os
 import re
+from xml.sax.saxutils import quoteattr
 
 
 def _guard_overwrite(src, out):
@@ -39,7 +40,8 @@ class Circ(object):
 
     def comp(self, name, loc, attrs=None, lib=None):
         a = '' if lib is None else ' lib="%s"' % lib
-        body = ''.join('\n      <a name="%s" val="%s"/>' % (k, v) for k, v in (attrs or {}).items())
+        body = ''.join('\n      <a name=%s val=%s/>' % (quoteattr(k), quoteattr(v))
+                       for k, v in (attrs or {}).items())
         self.raw('<comp%s loc="(%d,%d)" name="%s">%s\n    </comp>' % (a, loc[0], loc[1], name, body))
 
     def wire(self, a, b):
