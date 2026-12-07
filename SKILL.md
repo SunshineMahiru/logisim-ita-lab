@@ -14,8 +14,7 @@ agent_created: true
 判定通过。
 
 `.circ` 是 **UTF-8 编码的 XML**，可完全用文本编辑。工作流为：读题 → 设计拓扑 → 生成 XML →
-验证。组合逻辑用门级仿真器对拍；多比特与时序电路驱动真实引擎，规程见
-`references/timing-verification.md`。
+验证（选路规则见第 5 步）。
 
 ## 何时使用
 
@@ -145,9 +144,8 @@ javac -encoding UTF-8 -cp "$LOGISIM_JAR" -d "$LOGISIM_TOOLS" \
       scripts/CircRun.java scripts/Conn.java scripts/Dump.java
 ```
 
-GUI 核对：`"${LOGISIM_JAVA:-java}" -jar "$LOGISIM_JAR"` → File → Open 加载 `.circ` → 用 Poke
-点输入引脚 → 观察输出是否符合真值表 → 确认无红色错误标记（悬空/短路）。Java 路径不确定时用
-`where java`（Windows）或 `command -v java` 定位。
+GUI 核对：`"${LOGISIM_JAVA:-java}" -jar "$LOGISIM_JAR"` 打开 `.circ`，用 Poke 点输入、看输出
+是否符合真值表、确认无红色错误标记（悬空 / 短路）。Java 路径不确定时用 `where java` 定位。
 
 ## 示例入口
 
@@ -181,7 +179,9 @@ GUI 核对：`"${LOGISIM_JAVA:-java}" -jar "$LOGISIM_JAR"` → File → Open 加
 - `references/exp6-tasks.md` —— 实验6 五关：控制器 3 入 9 出（共 12 引脚）、整机 9 引脚与
   `Halt`/`Cycles` 协议、`clk` 悬空与数据镜像两条硬前提。
 - `references/verification-log.md` —— 实验5/6 验证台账（索引 + 十节过程记录）：逐任务方法、
-  平台比对规则、6.1 真值表节选、各关「为什么这样验」。
+  平台比对规则、6.1 真值表节选、各关「为什么这样验」、运行覆盖范围。
+- `references/extending.md` —— 新关卡入库六步与检查清单（知识库、向量、端口、验证流程、
+  脚本口径、平台差异回写）。
 
 脚本按验证路径分两组：
 
@@ -209,13 +209,5 @@ GUI 核对：`"${LOGISIM_JAVA:-java}" -jar "$LOGISIM_JAR"` → File → Open 加
 
 ## 扩展新实验任务
 
-1. 在对应 `references/expN-tasks.md` 按同样格式追加（逻辑、引脚、真值表、约束、拓扑）；新
-   实验另建文件（如 `exp4-tasks.md`），并在「资源」登记。
-2. 单比特组合任务才在 `scripts/validate.py` 的 `BUILTIN` 注册真值表函数；多比特与时序任务
-   把向量写进 `expN-tasks.md`，并登记到 `scripts/vectors/labN.json`。
-3. 新组件先用 `Dump` 量端口坐标，补进 `references/components.md`，再写生成代码。
-4. **时序电路一律按 `references/timing-verification.md` 走三步**：结构自检 → 功能对拍 →
-   时序校准。
-5. 生成脚本（`build_labNM.py`）属工作脚本，不入库；入库的是向量文件与 `check_vectors.py`
-   入口，期望值写在向量里，不要为过测试把常数烧进逻辑。
-6. 平台差异（版本、外部库、采样约定）发现一次就回写 `references/platform-notes.md`。
+新关卡按 `references/extending.md` 的六步登记：知识库 → 向量 → 端口坐标 → 验证流程 →
+脚本入库口径 → 平台差异回写。清单里的每一条都要过，不要跳步，也不要把生成脚本塞进仓库。
