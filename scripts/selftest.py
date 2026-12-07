@@ -143,7 +143,7 @@ def main():
 
         code, out = _run_validate(trans, 'lab1.3')
         if code != 2:
-            failures.append('[4/5] 命令行: 晶体管电路的 validate.py 返回 %d，预期 2\n%s' % (code, out))
+            failures.append('[4b/5] 命令行: 晶体管电路的 validate.py 返回 %d，预期 2\n%s' % (code, out))
 
         parsed_ok = (parse_hex('ff') == 255 and parse_hex('0xFF') == 255
                      and read_value('0') == 0 and read_value('ffffffff') == 0xffffffff
