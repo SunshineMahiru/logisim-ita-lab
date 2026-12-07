@@ -122,6 +122,9 @@ def main():
     print('%s：%d 行，失败 %d 行，缺失文件 %d 个' % (data.get('lab', 'vectors'), total, failed, missing))
     if missing:
         return 2
+    if total == 0:
+        print('未执行任何用例：检查 --only 与向量文件的 cases / rows')
+        return 2
     return 0 if failed == 0 else 1
 
 
