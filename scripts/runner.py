@@ -17,7 +17,11 @@ def run(circ, circuit, cmds, timeout=180):
                        input=text.encode('utf-8'), stdout=subprocess.PIPE,
                        stderr=subprocess.PIPE, timeout=timeout)
     out = p.stdout.decode('utf-8', 'replace')
+    err = p.stderr.decode('utf-8', 'replace')
     snaps, errors, pins = [], [], []
+    if p.returncode != 0:
+        tail = [line for line in err.strip().splitlines() if line.strip()][-5:]
+        errors.append('exit=%d %s' % (p.returncode, ' | '.join(tail)))
     for line in out.splitlines():
         if line.startswith('>>S '):
             d = {}
@@ -29,7 +33,8 @@ def run(circ, circuit, cmds, timeout=180):
             pins = line.split()[1:]
         elif line.startswith('>>ERR'):
             errors.append(line)
-    return {'snaps': snaps, 'errors': errors, 'pins': pins, 'raw': out}
+    return {'snaps': snaps, 'errors': errors, 'pins': pins, 'raw': out,
+            'stderr': err, 'returncode': p.returncode}
 
 
 def setline(d):
