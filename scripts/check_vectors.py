@@ -53,7 +53,8 @@ def read_value(raw):
 def check_case(case, circ_dir, verbose):
     path = os.path.join(circ_dir, case['file'])
     if not os.path.exists(path):
-        print('[缺失] %s' % path)
+        # 只打印文件名：错误输出常被粘进报告，不该带出本机目录
+        print('[缺失] %s' % case['file'])
         return None, 0, 0
 
     total = 0
@@ -102,16 +103,28 @@ def main():
         print('电路目录不存在：%s' % args.dir)
         return 2
 
-    with open(args.vectors, encoding='utf-8') as handle:
-        data = json.load(handle)
+    try:
+        with open(args.vectors, encoding='utf-8') as handle:
+            data = json.load(handle)
+        cases = data['cases']
+    except (OSError, json.JSONDecodeError) as err:
+        print('向量文件读取失败: %s' % err)
+        return 2
+    except KeyError:
+        print('向量文件缺少 cases 键: %s' % os.path.basename(args.vectors))
+        return 2
 
     total = 0
     failed = 0
     missing = 0
-    for case in data['cases']:
-        if args.only and case['file'] != args.only:
+    for case in cases:
+        if args.only and case.get('file') != args.only:
             continue
-        ok, case_total, case_failed = check_case(case, args.dir, args.verbose)
+        try:
+            ok, case_total, case_failed = check_case(case, args.dir, args.verbose)
+        except (KeyError, ValueError) as err:
+            print('[格式错误] %s: %s' % (case.get('file', '?'), err))
+            return 2
         if ok is None:
             missing += 1
             continue

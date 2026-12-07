@@ -72,10 +72,13 @@ def load_table(args):
     if args.table_file:
         with open(args.table_file, encoding="utf-8") as f:
             t = json.load(f)
+        missing = [k for k in ("inputs", "outputs", "cases") if k not in t]
+        if missing:
+            raise ValueError("真值表缺少字段: %s" % ", ".join(missing))
         return t["inputs"], t["outputs"], t["cases"]
     if args.task in BUILTIN:
         return BUILTIN[args.task]()
-    raise SystemExit(f"未知任务: {args.task}（内置: {', '.join(BUILTIN)}）")
+    raise ValueError("未知任务: %s（内置: %s）" % (args.task, ", ".join(BUILTIN)))
 
 
 def main():
@@ -85,9 +88,12 @@ def main():
     ap.add_argument("--table-file", help="自定义真值表 JSON 文件")
     args = ap.parse_args()
 
-    inputs, outputs, cases = load_table(args)
-
-    parsed = parse_circ(args.circ_file)
+    try:
+        inputs, outputs, cases = load_table(args)
+        parsed = parse_circ(args.circ_file)
+    except (OSError, ValueError) as err:
+        print("输入有误: %s" % err, file=sys.stderr)
+        sys.exit(2)
     try:
         sim = GateSimulator(parsed)
     except UnsupportedCircuitError as e:
